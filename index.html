@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IB Math AI SL — Are You Ready?</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy: #0d1b2a;
+    --teal: #1a7f74;
+    --teal-light: #25b09f;
+    --cream: #f5f0e8;
+    --warm-white: #faf8f4;
+    --gold: #d4a843;
+    --red: #c0392b;
+    --green: #1e7e56;
+    --muted: #7a8a96;
+    --border: #ddd8cc;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--warm-white);
+    color: var(--navy);
+    min-height: 100vh;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    background: var(--navy);
+    color: var(--cream);
+    padding: 64px 24px 56px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(26,127,116,0.25) 0%, transparent 70%);
+  }
+  .hero-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--teal-light);
+    margin-bottom: 16px;
+    position: relative;
+  }
+  .hero h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    line-height: 1.15;
+    margin-bottom: 16px;
+    position: relative;
+  }
+  .hero h1 em {
+    font-style: italic;
+    color: var(--teal-light);
+  }
+  .hero p {
+    font-size: 1rem;
+    color: rgba(245,240,232,0.75);
+    max-width: 520px;
+    margin: 0 auto 32px;
+    line-height: 1.6;
+    position: relative;
+  }
+  .hero-meta {
+    display: flex;
+    justify-content: center;
+    gap: 32px;
+    font-size: 13px;
+    color: rgba(245,240,232,0.55);
+    position: relative;
+  }
+  .hero-meta span { display: flex; align-items: center; gap: 6px; }
+
+  /* ── PROGRESS ── */
+  .progress-bar-wrap {
+    background: var(--cream);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 24px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .progress-track {
+    flex: 1;
+    height: 6px;
+    background: var(--border);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--teal);
+    border-radius: 99px;
+    transition: width 0.4s ease;
+    width: 0%;
+  }
+  .progress-text {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    white-space: nowrap;
+    min-width: 70px;
+    text-align: right;
+  }
+
+  /* ── MAIN ── */
+  .container {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 40px 24px 80px;
+  }
+
+  /* ── TOPIC SECTION ── */
+  .topic-section {
+    margin-bottom: 48px;
+    opacity: 0;
+    transform: translateY(16px);
+    animation: fadeUp 0.5s ease forwards;
+  }
+  @keyframes fadeUp {
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .topic-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--navy);
+  }
+  .topic-number {
+    width: 32px;
+    height: 32px;
+    background: var(--navy);
+    color: var(--cream);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+  .topic-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.3rem;
+  }
+  .topic-desc {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  /* ── QUESTION CARD ── */
+  .question-card {
+    background: #fff;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 16px;
+    transition: border-color 0.2s;
+  }
+  .question-card.answered { border-color: var(--teal); }
+  .question-card.wrong { border-color: var(--red); }
+
+  .q-text {
+    font-size: 0.95rem;
+    line-height: 1.6;
+    margin-bottom: 16px;
+    font-weight: 500;
+  }
+  .q-text .math {
+    font-family: Georgia, serif;
+    font-style: italic;
+  }
+
+  .options {
+    display: grid;
+    gap: 8px;
+  }
+  .option-btn {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    background: var(--warm-white);
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    text-align: left;
+    transition: all 0.15s;
+    color: var(--navy);
+  }
+  .option-btn:hover:not(:disabled) {
+    border-color: var(--teal);
+    background: rgba(26,127,116,0.06);
+  }
+  .option-btn:disabled { cursor: default; }
+  .option-btn.correct {
+    border-color: var(--green);
+    background: rgba(30,126,86,0.08);
+    color: var(--green);
+    font-weight: 600;
+  }
+  .option-btn.incorrect {
+    border-color: var(--red);
+    background: rgba(192,57,43,0.07);
+    color: var(--red);
+  }
+  .option-btn.reveal-correct {
+    border-color: var(--green);
+    background: rgba(30,126,86,0.06);
+    color: var(--green);
+  }
+  .opt-letter {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    flex-shrink: 0;
+    transition: background 0.15s;
+  }
+  .option-btn.correct .opt-letter { background: var(--green); color: #fff; }
+  .option-btn.incorrect .opt-letter { background: var(--red); color: #fff; }
+  .option-btn.reveal-correct .opt-letter { background: var(--green); color: #fff; }
+
+  .feedback {
+    margin-top: 12px;
+    font-size: 0.85rem;
+    line-height: 1.5;
+    padding: 10px 14px;
+    border-radius: 8px;
+    display: none;
+  }
+  .feedback.show { display: block; }
+  .feedback.good { background: rgba(30,126,86,0.08); color: #155740; border-left: 3px solid var(--green); }
+  .feedback.bad { background: rgba(192,57,43,0.07); color: #8b1c14; border-left: 3px solid var(--red); }
+
+  /* ── RESULTS ── */
+  #results {
+    display: none;
+    animation: fadeUp 0.6s ease forwards;
+  }
+
+  .results-header {
+    background: var(--navy);
+    color: var(--cream);
+    border-radius: 16px;
+    padding: 40px;
+    text-align: center;
+    margin-bottom: 32px;
+    position: relative;
+    overflow: hidden;
+  }
+  .results-header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 70% 50% at 50% 0%, rgba(26,127,116,0.3) 0%, transparent 70%);
+  }
+  .results-header h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2rem;
+    margin-bottom: 8px;
+    position: relative;
+  }
+  .score-big {
+    font-size: 4rem;
+    font-weight: 300;
+    line-height: 1;
+    color: var(--teal-light);
+    position: relative;
+  }
+  .score-label {
+    font-size: 13px;
+    color: rgba(245,240,232,0.6);
+    margin-top: 8px;
+    position: relative;
+  }
+
+  .topic-results {
+    display: grid;
+    gap: 12px;
+    margin-bottom: 32px;
+  }
+  .topic-result-row {
+    background: #fff;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .tr-name { flex: 1; font-weight: 500; font-size: 0.95rem; }
+  .tr-score { font-size: 13px; color: var(--muted); }
+  .tr-bar-wrap { width: 100px; height: 6px; background: var(--border); border-radius: 99px; overflow: hidden; }
+  .tr-bar { height: 100%; border-radius: 99px; }
+  .bar-green { background: var(--green); }
+  .bar-amber { background: var(--gold); }
+  .bar-red { background: var(--red); }
+
+  .summer-plan {
+    background: var(--cream);
+    border-radius: 16px;
+    padding: 32px;
+    margin-bottom: 32px;
+  }
+  .summer-plan h3 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.4rem;
+    margin-bottom: 20px;
+  }
+  .plan-item {
+    display: flex;
+    gap: 14px;
+    margin-bottom: 16px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .plan-item:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+  .plan-priority {
+    padding: 3px 10px;
+    border-radius: 99px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    flex-shrink: 0;
+    height: fit-content;
+    margin-top: 2px;
+  }
+  .priority-high { background: rgba(192,57,43,0.12); color: var(--red); }
+  .priority-med { background: rgba(212,168,67,0.15); color: #9a7320; }
+  .priority-low { background: rgba(30,126,86,0.1); color: var(--green); }
+  .plan-content h4 { font-size: 0.95rem; font-weight: 600; margin-bottom: 4px; }
+  .plan-content p { font-size: 0.85rem; color: var(--muted); line-height: 1.5; }
+
+  .restart-btn {
+    display: block;
+    width: 100%;
+    padding: 16px;
+    background: var(--navy);
+    color: var(--cream);
+    border: none;
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .restart-btn:hover { background: var(--teal); }
+
+  /* stagger animations */
+  .topic-section:nth-child(1) { animation-delay: 0.05s; }
+  .topic-section:nth-child(2) { animation-delay: 0.1s; }
+  .topic-section:nth-child(3) { animation-delay: 0.15s; }
+  .topic-section:nth-child(4) { animation-delay: 0.2s; }
+  .topic-section:nth-child(5) { animation-delay: 0.25s; }
+
+  @media (max-width: 480px) {
+    .hero { padding: 48px 20px 40px; }
+    .container { padding: 28px 16px 60px; }
+    .results-header { padding: 28px 20px; }
+    .summer-plan { padding: 24px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-label">IB Mathematics · Applications & Interpretation SL</div>
+  <h1>Are you ready for<br><em>IB Math AI SL?</em></h1>
+  <p>This quiz checks the prerequisite skills you need before starting the course. Find out what to brush up on over the summer.</p>
+  <div class="hero-meta">
+    <span>📋 20 questions</span>
+    <span>⏱ ~15 minutes</span>
+    <span>📊 Personalised feedback</span>
+  </div>
+</div>
+
+<div class="progress-bar-wrap" id="progressBar">
+  <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+  <div class="progress-text" id="progressText">0 / 20</div>
+</div>
+
+<div class="container">
+  <div id="quiz"></div>
+  <div id="results"></div>
+</div>
+
+<script>
+const topics = [
+  {
+    id: "algebra",
+    title: "Algebra & Number",
+    desc: "Working with expressions, equations, and number operations",
+    questions: [
+      {
+        q: "Solve for <span class='math'>x</span>: &nbsp; <span class='math'>3x − 7 = 14</span>",
+        opts: ["x = 3", "x = 7", "x = 9", "x = 21"],
+        ans: 1,
+        fb: { good: "Correct! Add 7 to both sides → 3x = 21 → x = 7.", bad: "Add 7 to both sides first: 3x = 21, then divide by 3 to get x = 7." }
+      },
+      {
+        q: "Expand and simplify: &nbsp;<span class='math'>(x + 3)(x − 2)</span>",
+        opts: ["x² + x − 6", "x² − x − 6", "x² + 5x − 6", "x² + x + 6"],
+        ans: 0,
+        fb: { good: "Correct! FOIL gives x² − 2x + 3x − 6 = x² + x − 6.", bad: "Use FOIL: x·x + x·(−2) + 3·x + 3·(−2) = x² − 2x + 3x − 6 = x² + x − 6." }
+      },
+      {
+        q: "Which expression is equivalent to &nbsp;<span class='math'>2(3x − 4) + x</span>?",
+        opts: ["7x − 4", "7x − 8", "6x − 4", "6x − 8 + x"],
+        ans: 1,
+        fb: { good: "Correct! Expanding: 6x − 8 + x = 7x − 8.", bad: "Distribute first: 2(3x−4) = 6x−8, then add x: 6x−8+x = 7x−8." }
+      },
+      {
+        q: "What is <span class='math'>15%</span> of <span class='math'>240</span>?",
+        opts: ["24", "36", "16", "32"],
+        ans: 1,
+        fb: { good: "Correct! 0.15 × 240 = 36.", bad: "15% = 0.15, so 0.15 × 240 = 36." }
+      }
+    ]
+  },
+  {
+    id: "stats",
+    title: "Statistics & Data",
+    desc: "Averages, graphs, and interpreting data",
+    questions: [
+      {
+        q: "The ages of 5 students are: 14, 15, 15, 16, 20. What is the <strong>mean</strong> age?",
+        opts: ["15", "16", "15.5", "16 — but 20 is an outlier so the mean isn't meaningful"],
+        ans: 1,
+        fb: { good: "Correct! (14+15+15+16+20) ÷ 5 = 80 ÷ 5 = 16.", bad: "Add all values: 14+15+15+16+20 = 80, divide by 5 → mean = 16." }
+      },
+      {
+        q: "In a bar chart, the bar for 'Football' reaches 35 and the bar for 'Tennis' reaches 15. How many more students prefer Football than Tennis?",
+        opts: ["15", "20", "50", "25"],
+        ans: 1,
+        fb: { good: "Correct! 35 − 15 = 20.", bad: "Subtract: 35 − 15 = 20 more students prefer Football." }
+      },
+      {
+        q: "A bag contains 3 red, 5 blue and 2 green counters. What is the probability of picking a blue counter at random?",
+        opts: ["1/2", "1/3", "5/10", "5/8"],
+        ans: 2,
+        fb: { good: "Correct! 5 blue out of 10 total = 5/10 (= 1/2, but 5/10 is the clearest form here).", bad: "There are 10 counters total. P(blue) = 5/10." }
+      },
+      {
+        q: "What does a <strong>scatter diagram</strong> show?",
+        opts: ["The frequency of categories in a dataset", "The relationship between two numerical variables", "The spread of one variable over time", "The range and median of a dataset"],
+        ans: 1,
+        fb: { good: "Correct! Scatter diagrams plot two numerical variables to show correlation.", bad: "Scatter diagrams are used to investigate the relationship (correlation) between two numerical variables." }
+      }
+    ]
+  },
+  {
+    id: "functions",
+    title: "Functions & Graphs",
+    desc: "Plotting, reading, and understanding graphs",
+    questions: [
+      {
+        q: "The line <span class='math'>y = 2x + 1</span> passes through the point (0, ?) and has a gradient of ?",
+        opts: ["y-intercept: 0, gradient: 2", "y-intercept: 1, gradient: 2", "y-intercept: 2, gradient: 1", "y-intercept: 1, gradient: 1"],
+        ans: 1,
+        fb: { good: "Correct! In y = mx + c form: gradient m = 2, y-intercept c = 1.", bad: "y = mx + c → gradient (m) = 2, y-intercept (c) = 1." }
+      },
+      {
+        q: "A function machine does: Input → ×3 → −5 → Output. What is the output when the input is 4?",
+        opts: ["7", "12", "17", "−7"],
+        ans: 0,
+        fb: { good: "Correct! 4 × 3 = 12, then 12 − 5 = 7.", bad: "First multiply by 3: 4 × 3 = 12. Then subtract 5: 12 − 5 = 7." }
+      },
+      {
+        q: "Two points on a line are (2, 5) and (6, 13). What is the gradient of the line?",
+        opts: ["1", "2", "3", "4"],
+        ans: 1,
+        fb: { good: "Correct! Gradient = (13−5) ÷ (6−2) = 8 ÷ 4 = 2.", bad: "Gradient = rise ÷ run = (13−5) ÷ (6−2) = 8 ÷ 4 = 2." }
+      },
+      {
+        q: "Which of these is a <strong>linear</strong> function?",
+        opts: ["y = x²", "y = 3x − 4", "y = 2ˣ", "y = 1/x"],
+        ans: 1,
+        fb: { good: "Correct! y = 3x − 4 is linear — the power of x is 1 and its graph is a straight line.", bad: "A linear function has x to the power of 1 only. y = 3x − 4 is the only linear option here." }
+      }
+    ]
+  },
+  {
+    id: "geometry",
+    title: "Geometry & Measurement",
+    desc: "Shapes, area, perimeter and basic trigonometry",
+    questions: [
+      {
+        q: "A rectangle has length 8 cm and width 5 cm. What is its area?",
+        opts: ["26 cm²", "40 cm²", "13 cm²", "80 cm²"],
+        ans: 1,
+        fb: { good: "Correct! Area = length × width = 8 × 5 = 40 cm².", bad: "Area of a rectangle = length × width = 8 × 5 = 40 cm²." }
+      },
+      {
+        q: "A right-angled triangle has legs of 3 cm and 4 cm. What is the length of the hypotenuse?",
+        opts: ["5 cm", "6 cm", "7 cm", "√7 cm"],
+        ans: 0,
+        fb: { good: "Correct! Pythagoras: √(3² + 4²) = √(9+16) = √25 = 5 cm.", bad: "Use Pythagoras: a² + b² = c² → 9 + 16 = 25 → c = √25 = 5 cm." }
+      },
+      {
+        q: "What is the circumference of a circle with radius 7 cm? (Use π ≈ 3.14)",
+        opts: ["43.96 cm", "153.86 cm", "21.98 cm", "87.92 cm"],
+        ans: 0,
+        fb: { good: "Correct! Circumference = 2πr = 2 × 3.14 × 7 = 43.96 cm.", bad: "Circumference = 2πr = 2 × 3.14 × 7 = 43.96 cm. (Area would be πr² = 153.86 cm².)" }
+      },
+      {
+        q: "In a right-angled triangle, <span class='math'>sin(θ)</span> is defined as:",
+        opts: ["adjacent ÷ hypotenuse", "opposite ÷ hypotenuse", "opposite ÷ adjacent", "hypotenuse ÷ opposite"],
+        ans: 1,
+        fb: { good: "Correct! SOH: Sin = Opposite ÷ Hypotenuse.", bad: "Remember SOH-CAH-TOA: Sin = Opposite/Hypotenuse." }
+      }
+    ]
+  },
+  {
+    id: "tech",
+    title: "Technology & Reasoning",
+    desc: "Using calculators, reading tables, and logical thinking",
+    questions: [
+      {
+        q: "A scientist records these temperatures (°C) over 5 days: 12, 15, 11, 18, 14. What is the range?",
+        opts: ["3", "5", "7", "6"],
+        ans: 2,
+        fb: { good: "Correct! Range = max − min = 18 − 11 = 7.", bad: "Range = highest − lowest = 18 − 11 = 7." }
+      },
+      {
+        q: "The exchange rate is £1 = $1.25. How many dollars would you get for £80?",
+        opts: ["$64", "$81.25", "$100", "$125"],
+        ans: 2,
+        fb: { good: "Correct! £80 × 1.25 = $100.", bad: "Multiply: 80 × 1.25 = $100." }
+      },
+      {
+        q: "A car travels 180 km in 2.5 hours. What is its average speed?",
+        opts: ["45 km/h", "60 km/h", "72 km/h", "90 km/h"],
+        ans: 2,
+        fb: { good: "Correct! Speed = distance ÷ time = 180 ÷ 2.5 = 72 km/h.", bad: "Speed = distance ÷ time = 180 ÷ 2.5 = 72 km/h." }
+      },
+      {
+        q: "A model estimates the number of bacteria after <span class='math'>t</span> hours using the formula <span class='math'>N = 100 × 2ᵗ</span>. How many bacteria are there after 3 hours?",
+        opts: ["600", "800", "1200", "2400"],
+        ans: 1,
+        fb: { good: "Correct! N = 100 × 2³ = 100 × 8 = 800.", bad: "Substitute t = 3: N = 100 × 2³ = 100 × 8 = 800." }
+      }
+    ]
+  }
+];
+
+// flatten all questions and tag them
+let allQuestions = [];
+topics.forEach(t => {
+  t.questions.forEach(q => {
+    allQuestions.push({ ...q, topicId: t.id });
+  });
+});
+
+let answered = 0;
+let correct = 0;
+const totalQ = allQuestions.length;
+const topicScores = {};
+topics.forEach(t => { topicScores[t.id] = { correct: 0, total: t.questions.length }; });
+
+function updateProgress() {
+  const pct = (answered / totalQ) * 100;
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressText').textContent = answered + ' / ' + totalQ;
+}
+
+function buildQuiz() {
+  const quiz = document.getElementById('quiz');
+  topics.forEach((topic, ti) => {
+    const sec = document.createElement('div');
+    sec.className = 'topic-section';
+    sec.style.animationDelay = (ti * 0.08) + 's';
+    sec.innerHTML = `
+      <div class="topic-header">
+        <div class="topic-number">${ti + 1}</div>
+        <div>
+          <div class="topic-title">${topic.title}</div>
+          <div class="topic-desc">${topic.desc}</div>
+        </div>
+      </div>
+    `;
+    topic.questions.forEach((q, qi) => {
+      const card = document.createElement('div');
+      card.className = 'question-card';
+      card.id = `q-${topic.id}-${qi}`;
+      const letters = ['A','B','C','D'];
+      let optsHtml = q.opts.map((o, oi) => `
+        <button class="option-btn" onclick="answer(this, '${topic.id}', ${qi}, ${oi}, ${q.ans})" data-idx="${oi}">
+          <span class="opt-letter">${letters[oi]}</span>
+          <span>${o}</span>
+        </button>
+      `).join('');
+      card.innerHTML = `
+        <div class="q-text">${q.q}</div>
+        <div class="options">${optsHtml}</div>
+        <div class="feedback" id="fb-${topic.id}-${qi}"></div>
+      `;
+      sec.appendChild(card);
+    });
+    quiz.appendChild(sec);
+  });
+}
+
+function answer(btn, topicId, qi, chosen, correct_ans) {
+  const card = document.getElementById(`q-${topicId}-${qi}`);
+  if (card.dataset.answered) return;
+  card.dataset.answered = 'true';
+
+  const btns = card.querySelectorAll('.option-btn');
+  btns.forEach(b => b.disabled = true);
+
+  const isCorrect = (chosen === correct_ans);
+  btn.classList.add(isCorrect ? 'correct' : 'incorrect');
+  if (!isCorrect) {
+    btns[correct_ans].classList.add('reveal-correct');
+  }
+  card.classList.add(isCorrect ? 'answered' : 'wrong');
+
+  const topic = topics.find(t => t.id === topicId);
+  const qData = topic.questions[qi];
+  const fb = document.getElementById(`fb-${topicId}-${qi}`);
+  fb.textContent = isCorrect ? '✓ ' + qData.fb.good : '✗ ' + qData.fb.bad;
+  fb.className = 'feedback show ' + (isCorrect ? 'good' : 'bad');
+
+  answered++;
+  if (isCorrect) {
+    correct++;
+    topicScores[topicId].correct++;
+  }
+  updateProgress();
+
+  if (answered === totalQ) {
+    setTimeout(showResults, 800);
+  }
+}
+
+function showResults() {
+  document.getElementById('quiz').style.display = 'none';
+  document.getElementById('progressBar').style.display = 'none';
+  const res = document.getElementById('results');
+  res.style.display = 'block';
+
+  const pct = Math.round((correct / totalQ) * 100);
+  let verdict = pct >= 80 ? "You're well prepared!" : pct >= 55 ? "Almost there — a little revision will go a long way." : "Some gaps to fill — but that's exactly what summer is for!";
+
+  // build topic rows and summer plan
+  let topicRowsHtml = '';
+  let planItems = [];
+
+  topics.forEach(t => {
+    const s = topicScores[t.id];
+    const tp = Math.round((s.correct / s.total) * 100);
+    let barClass = tp >= 75 ? 'bar-green' : tp >= 50 ? 'bar-amber' : 'bar-red';
+    topicRowsHtml += `
+      <div class="topic-result-row">
+        <div class="tr-name">${t.title}</div>
+        <div class="tr-bar-wrap"><div class="tr-bar ${barClass}" style="width:${tp}%"></div></div>
+        <div class="tr-score">${s.correct}/${s.total}</div>
+      </div>
+    `;
+    if (tp < 50) {
+      planItems.push({ priority: 'high', name: t.title, tip: getPlanTip(t.id, 'high') });
+    } else if (tp < 75) {
+      planItems.push({ priority: 'med', name: t.title, tip: getPlanTip(t.id, 'med') });
+    } else {
+      planItems.push({ priority: 'low', name: t.title, tip: getPlanTip(t.id, 'low') });
+    }
+  });
+
+  planItems.sort((a, b) => { const o = {high:0,med:1,low:2}; return o[a.priority]-o[b.priority]; });
+
+  let planHtml = planItems.map(p => `
+    <div class="plan-item">
+      <div class="plan-priority priority-${p.priority}">${p.priority === 'high' ? 'Revise' : p.priority === 'med' ? 'Review' : 'Solid'}</div>
+      <div class="plan-content">
+        <h4>${p.name}</h4>
+        <p>${p.tip}</p>
+      </div>
+    </div>
+  `).join('');
+
+  res.innerHTML = `
+    <div class="results-header">
+      <div class="score-big">${pct}%</div>
+      <div class="score-label">${correct} out of ${totalQ} correct</div>
+      <h2 style="margin-top:16px">${verdict}</h2>
+    </div>
+
+    <div class="topic-results">${topicRowsHtml}</div>
+
+    <div class="summer-plan">
+      <h3>Your Summer Study Plan</h3>
+      ${planHtml}
+    </div>
+
+    <button class="restart-btn" onclick="restart()">↩ Retake the quiz</button>
+  `;
+}
+
+function getPlanTip(id, level) {
+  const tips = {
+    algebra: {
+      high: "Practise solving linear and quadratic equations, working with percentages, and simplifying algebraic expressions. Khan Academy's Algebra 1 course is a great free resource.",
+      med: "Brush up on expanding brackets and rearranging formulae — these come up constantly in AI SL.",
+      low: "You're comfortable here. In AI SL you'll build on this with logarithms and sequences, so keep it sharp."
+    },
+    stats: {
+      high: "Spend time on averages (mean, median, mode, range), reading graphs, and basic probability. AI SL is heavily statistics-focused — this is essential groundwork.",
+      med: "Review how to calculate and interpret mean and standard deviation. Make sure you can read and describe scatter diagrams confidently.",
+      low: "Great foundation. AI SL extends this into normal distribution, regression lines, and chi-squared tests."
+    },
+    functions: {
+      high: "Make sure you can plot straight lines, read gradients, and understand what a function is. The concept of functions underpins a large part of the course.",
+      med: "Practise drawing and interpreting graphs including linear and simple quadratic functions. Being confident here will save you a lot of time in Year 1.",
+      low: "Solid. You'll extend this to exponential, logarithmic, and sinusoidal models in AI SL."
+    },
+    geometry: {
+      high: "Revise area and perimeter of common shapes, Pythagoras' theorem, and the basics of SOH-CAH-TOA. These appear in assessments from Term 1.",
+      med: "Work through a few Pythagoras and basic trigonometry problems to build speed and confidence.",
+      low: "Good work. You'll extend this to 3D geometry and the sine and cosine rules in AI SL."
+    },
+    tech: {
+      high: "Practise applying maths to real-world problems: rates, conversions, reading tables, and interpreting models. AI SL is very applied — this kind of thinking is central to the course.",
+      med: "Strengthen your ability to substitute values into formulae and check your answers make sense in context.",
+      low: "Strong applied reasoning. This will serve you really well in AI SL's modelling and statistics work."
+    }
+  };
+  return tips[id][level];
+}
+
+function restart() {
+  answered = 0;
+  correct = 0;
+  topics.forEach(t => { topicScores[t.id] = { correct: 0, total: t.questions.length }; });
+  document.getElementById('results').style.display = 'none';
+  document.getElementById('results').innerHTML = '';
+  document.getElementById('quiz').innerHTML = '';
+  document.getElementById('quiz').style.display = 'block';
+  document.getElementById('progressBar').style.display = 'flex';
+  updateProgress();
+  buildQuiz();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+buildQuiz();
+updateProgress();
+</script>
+</body>
+</html>
